@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4c5c">
+<meta name="robots" content="noindex">
+<title>Finance</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Finance">
+<style>
+:root {
+  --bg: #f3f5f6; --card: #ffffff; --ink: #14212b; --muted: #6b7782; --line: #e3e8eb;
+  --brand: #0f4c5c; --brand-ink: #ffffff; --brand-soft: #e3eff1;
+  --good: #1a7f4b; --bad: #c62828; --warn: #b26a00;
+  --bar-bg: #e6eaed; --bar-ok: #2a9d8f; --bar-warn: #e9a23b; --bar-bad: #d9534f;
+  --shadow: 0 1px 2px rgba(16,32,48,.06), 0 2px 8px rgba(16,32,48,.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1418; --card: #162127; --ink: #e8eef1; --muted: #8d9aa3; --line: #24323a;
+    --brand: #0f4c5c; --brand-ink: #ffffff; --brand-soft: #1b3038;
+    --good: #4cc38a; --bad: #ff6b6b; --warn: #f0b354;
+    --bar-bg: #26343c; --bar-ok: #3bb3a4; --bar-warn: #e9a23b; --bar-bad: #e5615c;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.4 Arial, Helvetica, sans-serif; -webkit-text-size-adjust: 100%; }
+body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.good { color: var(--good); } .bad { color: var(--bad); } .warn { color: var(--warn); } .muted { color: var(--muted); }
+
+header { background: var(--brand); color: var(--brand-ink);
+  padding: calc(14px + env(safe-area-inset-top)) 16px 18px; }
+.top { display: flex; align-items: center; justify-content: space-between; }
+.top h1 { font-size: 19px; margin: 0; font-weight: 700; }
+.refresh { background: rgba(255,255,255,.14); color: #fff; border: 0; border-radius: 999px;
+  padding: 7px 12px; font: inherit; font-size: 13px; }
+.refresh:active { background: rgba(255,255,255,.26); }
+.sub { font-size: 12.5px; opacity: .82; margin-top: 6px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.chip { background: rgba(255,255,255,.14); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; }
+
+main { padding: 0 16px; max-width: 560px; margin: 0 auto; }
+.hero { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: -2px; padding-top: 14px; }
+.kpi { background: var(--card); border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow); }
+.kpi .l { font-size: 12px; color: var(--muted); }
+.kpi .v { font-size: 22px; font-weight: 700; margin-top: 4px; }
+
+.card { background: var(--card); border-radius: 14px; padding: 14px; margin-top: 12px; box-shadow: var(--shadow); }
+.card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px; font-weight: 700; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); }
+.row:first-of-type { border-top: 0; }
+.row .k { color: var(--ink); }
+.row .v { font-weight: 700; }
+.note { font-size: 12.5px; color: var(--muted); font-style: italic; margin-top: 8px; }
+
+/* Budget */
+.item { padding: 10px 0; border-top: 1px solid var(--line); }
+.item:first-of-type { border-top: 0; padding-top: 2px; }
+.ihead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.iname { font-weight: 700; }
+.tags { font-size: 11.5px; color: var(--muted); margin-left: 6px; font-weight: 400; }
+.ileft { font-weight: 700; }
+.imeta { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+.bar { height: 7px; border-radius: 99px; background: var(--bar-bg); overflow: hidden; margin-top: 7px; }
+.bar > i { display: block; height: 100%; border-radius: 99px; }
+.kids { margin: 8px 0 0 10px; padding-left: 10px; border-left: 2px solid var(--line); }
+.kid { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; padding: 4px 0; }
+.kid .kname { color: var(--ink); }
+.kid .kv { color: var(--muted); }
+.kid.sub2 { padding-left: 12px; }
+.pool { font-size: 11.5px; color: var(--muted); }
+
+/* Funds */
+.bal { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; }
+.bal .t { font-size: 12px; color: var(--muted); }
+details.card summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+details.card summary::-webkit-details-marker { display: none; }
+details.card summary::after { content: '▾'; color: var(--muted); transition: transform .2s; }
+details.card[open] summary::after { transform: rotate(180deg); }
+details.card summary h2 { margin: 0; }
+.group { margin-top: 10px; }
+.group .gh { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: 6px 0 2px; border-bottom: 1px solid var(--line); }
+.todo { padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; display: flex; gap: 10px; }
+.todo:first-of-type { border-top: 0; }
+.todo::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); margin-top: 6px; }
+.todo.due::before { background: var(--bad); }
+.scn { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 12px; font-size: 13.5px; }
+.scn .h { font-size: 11.5px; color: var(--muted); }
+.scn .cur { font-weight: 700; }
+
+nav { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line);
+  display: flex; padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
+nav button { flex: 1; background: none; border: 0; font: inherit; font-size: 12px; color: var(--muted); padding: 9px 0 10px;
+  display: flex; flex-direction: column; align-items: center; gap: 3px; }
+nav button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+nav button.on { color: var(--brand); font-weight: 700; }
+@media (prefers-color-scheme: dark) { nav button.on { color: #5cc6b8; } }
+.view { display: none; } .view.on { display: block; }
+.status { text-align: center; color: var(--muted); padding: 40px 0; }
+.setup input { width: 100%; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--ink); margin: 10px 0; }
+.btn { background: var(--brand); color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font: inherit; font-weight: 700; }
+.link { background: none; border: 0; color: var(--muted); font: inherit; font-size: 12.5px; text-decoration: underline; padding: 16px 0; }
+.offline { background: rgba(255,255,255,.18); }
+html, body { overscroll-behavior-y: contain; }
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Finance Manager</h1><button class="refresh" id="refresh">Refresh</button></div>
+  <div class="sub" id="fresh">Loading…</div>
+  <div class="chips" id="chips"></div>
+</header>
+
+<main>
+  <section class="view on" id="v-overview"><div class="status">Loading…</div></section>
+  <section class="view" id="v-budget"></section>
+  <section class="view" id="v-funds"></section>
+</main>
+
+<nav>
+  <button class="on" data-v="overview"><svg viewBox="0 0 24 24"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/></svg>Overview</button>
+  <button data-v="budget"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/></svg>Budget</button>
+  <button data-v="funds"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>Funds</button>
+</nav>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+  // "1,234.50" → 1234.5, "(12.05)" → -12.05, "-" / "" → 0
+  function num(s) {
+    s = String(s == null ? '' : s).trim();
+    if (!s || s === '-') return 0;
+    var neg = /^\(.*\)$/.test(s) || /^-/.test(s);
+    var n = parseFloat(s.replace(/[(),%\s]/g, '').replace(/^-/, ''));
+    return isNaN(n) ? 0 : (neg ? -n : n);
+  }
+  function money(s) { s = String(s || '').trim(); return s === '' ? '' : (s === '-' ? '0.00' : s); }
+  function cls(s) { return num(s) < 0 ? 'bad' : ''; }
+
+  // ---------- tabs ----------
+  var navBtns = document.querySelectorAll('nav button');
+  navBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      navBtns.forEach(function (x) { x.classList.toggle('on', x === b); });
+      document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.id === 'v-' + b.dataset.v); });
+      window.scrollTo(0, 0);
+      try { localStorage.setItem('fm-tab', b.dataset.v); } catch (e) {}
+    });
+  });
+  try { var t = localStorage.getItem('fm-tab'); if (t) { var tb = document.querySelector('nav button[data-v="' + t + '"]'); if (tb) tb.click(); } } catch (e) {}
+
+  // ---------- render ----------
+  function render(d) {
+    var D = d.dash, F = d.funds;
+    var cell = function (r, c) { return (D[r - 1] || [])[c] || ''; }; // r = sheet row, c = 0-based column
+
+    $('fresh').textContent = cell(2, 0) + (d.loadedAt ? '  ·  Opened ' + d.loadedAt : '');
+    var days = cell(14, 4);
+    $('chips').innerHTML = [
+      cell(14, 1) + ' ' + cell(14, 2) + (days ? ' · ' + days + ' days left' : ''),
+      cell(18, 1) + (/what-if/i.test(cell(18, 2)) ? ' (what-if)' : '')
+    ].map(function (c) { return '<span class="chip">' + esc(c) + '</span>'; }).join('');
+
+    renderOverview(cell);
+    renderBudget(D, d.hidden || [], cell);
+    renderFunds(F, cell(18, 1));
+  }
+
+  function overviewClass(label, val) {
+    var n = num(val);
+    if (/^Spendable/i.test(label)) return 'good';
+    if (/not covered yet|^Extra needed/i.test(label)) return n > 0 ? 'bad' : '';
+    if (/^Free after/i.test(label)) return 'good';
+    if (/^Yearly quota/i.test(label)) return n < 0 ? 'bad' : 'good';
+    return n < 0 ? 'bad' : '';
+  }
+  function block(title, rows) {
+    return '<div class="card"><h2>' + esc(title) + '</h2>' + rows.map(function (r) {
+      return '<div class="row"><span class="k">' + esc(r[0]) + '</span><span class="v num ' + overviewClass(r[0], r[1]) + '">' + esc(money(r[1])) + '</span></div>';
+    }).join('') + '</div>';
+  }
+
+  function renderOverview(cell) {
+    var left = [], right = [];
+    for (var r = 5; r <= 12; r++) {
+      if (cell(r, 0)) left.push([cell(r, 0), cell(r, 1)]);
+      if (cell(r, 3)) right.push([cell(r, 3), cell(r, 4)]);
+    }
+    var leftBudget = left.filter(function (x) { return /^Left in budget/i.test(x[0]); })[0] || ['', ''];
+    var bottom = right[right.length - 1] || ['', ''];
+    var html = '<div class="hero">' +
+      '<div class="kpi"><div class="l">Left in budget this month</div><div class="v num ' + overviewClass(leftBudget[0], leftBudget[1]) + '">' + esc(money(leftBudget[1])) + '</div></div>' +
+      '<div class="kpi"><div class="l">' + esc(bottom[0]) + '</div><div class="v num ' + overviewClass(bottom[0], bottom[1]) + '">' + esc(money(bottom[1])) + '</div></div>' +
+      '</div>';
+    html += block(cell(4, 0) || 'This month (actual)', left);
+    html += block(cell(4, 3) || 'Until first pay (plan)', right);
+    if (cell(15, 0)) html += '<div class="note">' + esc(cell(15, 0)) + '</div>';
+    $('v-overview').innerHTML = html;
+  }
+
+  // ---------- budget ----------
+  var RANK = { G: 0, GC: 0, C: 1, S: 2 }; // GC = group that is also a category (top level)
+  function barColor(pace, pct) {
+    if (pace === 'short') return 'var(--bar-bad)';
+    if (pace === 'tight') return 'var(--bar-warn)';
+    if (pace === 'ok') return 'var(--bar-ok)';
+    return pct >= 50 ? 'var(--bar-ok)' : pct >= 20 ? 'var(--bar-warn)' : 'var(--bar-bad)';
+  }
+  function leftText(e) { // pool brackets: "31.50 of 50 ┤", "┐", "┘"
+    var s = String(e || '').trim();
+    if (s === '┐' || s === '┘') return { t: 'shared', pool: true };
+    if (/[┐┤┘]/.test(s)) return { t: s.replace(/[┐┤┘]/g, '').trim() + ' shared', pool: true, n: num(s.split(' of ')[0]) };
+    return { t: money(s), n: num(s) };
+  }
+
+  function renderBudget(D, hidden, cell) {
+    var rows = [];
+    for (var r = 20; r <= 65; r++) {
+      var x = D[r - 1] || [];
+      if (!x[0] || hidden.indexOf(r) >= 0) continue;
+      rows.push({ r: r, name: x[0].trim(), tags: x[1], budget: x[2], spent: x[3], left: x[4], pct: x[5], week: x[7],
+        lvl: x[9], rank: RANK[x[9]] != null ? RANK[x[9]] : 2, inS: x[12] === '1', pace: x[21] });
+    }
+    // tree
+    var tops = [], stack = [];
+    rows.forEach(function (n) {
+      n.kids = [];
+      while (stack.length && stack[stack.length - 1].rank >= n.rank) stack.pop();
+      if (stack.length) stack[stack.length - 1].kids.push(n); else tops.push(n);
+      stack.push(n);
+    });
+    var anyIn = function (n) { return n.inS || n.kids.some(anyIn); };
+
+    var html = '<div class="card"><h2>In the scenario · ' + esc(cell(18, 1)) + '</h2>';
+    tops.filter(anyIn).forEach(function (n) { html += itemHtml(n); });
+    var tot = D[66] || [];
+    html += '<div class="row" style="border-top:1px solid var(--line);margin-top:4px"><span class="k">In scenario this month</span><span class="v num">' +
+      esc(money(cell(6, 1))) + ' of ' + esc(money(cell(5, 1))) + '</span></div>';
+    html += '<div class="row"><span class="k">Left in budget</span><span class="v num ' + cls(cell(7, 1)) + '">' + esc(money(cell(7, 1))) + '</span></div>';
+    html += '<div class="row"><span class="k">Overspent, not covered yet</span><span class="v num ' + (num(cell(8, 1)) > 0 ? 'bad' : '') + '">' + esc(money(cell(8, 1))) + '</span></div>';
+    html += '</div>';
+
+    // Outside the scenario: deepest out-of-scenario rows with spending
+    var spentBelow = function (n) { return n.kids.some(function (k) { return num(k.spent) !== 0 || spentBelow(k); }); };
+    var outside = [];
+    (function walk(list) {
+      list.forEach(function (n) {
+        if (!n.inS && num(n.spent) !== 0 && !spentBelow(n)) outside.push(n);
+        walk(n.kids);
+      });
+    })(tops);
+    var unm = D[65] || [];
+    if (num(unm[3]) !== 0) outside.push({ name: 'Unmapped', spent: unm[3], left: unm[4], tags: '' });
+
+    html += '<div class="card"><h2>Outside the scenario</h2>';
+    if (!outside.length) html += '<div class="muted">Nothing spent outside the scenario this month.</div>';
+    outside.forEach(function (n) {
+      var l = num(n.left);
+      html += '<div class="row"><span class="k">' + esc(n.name) + (n.tags ? '<span class="tags">' + esc(n.tags) + '</span>' : '') +
+        '<br><span class="pool">' + (l < 0 ? '<span class="bad">' + esc(n.left) + ' not covered</span>' : 'covered') + '</span></span>' +
+        '<span class="v num">' + esc(money(n.spent)) + '</span></div>';
+    });
+    html += '<div class="row"><span class="k">Outside scenario this month</span><span class="v num">' + esc(money(cell(9, 1))) + '</span></div>';
+    html += '<div class="row"><span class="k">Outside, not covered yet</span><span class="v num ' + (num(cell(10, 1)) > 0 ? 'bad' : '') + '">' + esc(money(cell(10, 1))) + '</span></div>';
+    html += '</div>';
+    if (D[67] && D[67][0]) html += '<div class="note">' + esc(D[67][0]) + '</div>';
+    $('v-budget').innerHTML = html;
+  }
+
+  function itemHtml(n) {
+    var l = leftText(n.left), pct = num(n.pct), hasBudget = num(n.budget) > 0;
+    var h = '<div class="item"><div class="ihead"><span class="iname">' + esc(n.name) +
+      (n.tags ? '<span class="tags">' + esc(n.tags) + '</span>' : '') + '</span>' +
+      '<span class="ileft num ' + (l.n < 0 ? 'bad' : '') + '">' + esc(l.t) + ' left</span></div>';
+    h += '<div class="imeta"><span class="num">Spent ' + esc(money(n.spent)) + (hasBudget ? ' of ' + esc(n.budget) : '') + '</span>' +
+      '<span class="num">' + (n.week ? 'This week <b class="' + cls(n.week) + '">' + esc(n.week) + '</b>' : esc(n.pct)) + '</span></div>';
+    if (hasBudget) {
+      var w = Math.max(0, Math.min(100, pct));
+      h += '<div class="bar"><i style="width:' + w + '%;background:' + barColor(n.pace, pct) + '"></i></div>';
+    }
+    var kids = [];
+    (function walk(list, depth) {
+      list.forEach(function (k) {
+        if (k.inS || k.kids.some(function f(z) { return z.inS || z.kids.some(f); })) {
+          var kl = leftText(k.left);
+          var budgetTxt = num(k.budget) > 0 ? ' / ' + k.budget : '';
+          var right = esc(money(k.spent)) + budgetTxt;
+          var leftPart = (k.left && k.left !== '-' && !kl.pool) || (kl.pool && kl.n != null) ? ' · <span class="' + (kl.n < 0 ? 'bad' : '') + '">' + esc(kl.t) + ' left</span>' : '';
+          kids.push('<div class="kid' + (depth ? ' sub2' : '') + '"><span class="kname">' + esc(k.name) +
+            (k.week ? ' <span class="pool">this week <span class="' + cls(k.week) + '">' + esc(k.week) + '</span></span>' : '') +
+            (kl.pool && kl.n == null ? ' <span class="pool">┆ shared</span>' : '') +
+            '</span><span class="kv num">' + right + leftPart + '</span></div>');
+          walk(k.kids, depth + 1);
+        }
+      });
+    })(n.kids, 0);
+    if (kids.length) h += '<div class="kids">' + kids.join('') + '</div>';
+    return h + '</div>';
+  }
+
+  // ---------- funds ----------
+  function renderFunds(F, scenario) {
+    var A = function (i) { return (F[i] || [])[0] || ''; };
+    var find = function (re, from) { for (var i = from || 0; i < F.length; i++) if (re.test(A(i).trim())) return i; return -1; };
+    var html = '';
+
+    // Goals
+    var g = find(/^Goal$/);
+    if (g >= 0) {
+      html += '<div class="card"><h2>Goals</h2>';
+      for (var i = g + 1; i < F.length && A(i); i++) {
+        var x = F[i], p = num(x[4]);
+        html += '<div class="item"><div class="ihead"><span class="iname">' + esc(x[0]) + '</span><span class="ileft num ' + (p >= 100 ? 'good' : '') + '">' + esc(x[4]) + '</span></div>' +
+          '<div class="imeta"><span class="num">' + esc(x[2]) + ' of ' + esc(x[1]) + '</span><span>' + esc(x[3]) + '</span></div>' +
+          '<div class="bar"><i style="width:' + Math.min(100, p) + '%;background:var(--bar-ok)"></i></div></div>';
+      }
+      html += '</div>';
+    }
+
+    // To do + keep active
+    var td = find(/^To do$/), ka = find(/^Keep accounts active/);
+    var todos = [];
+    if (td >= 0) for (var j = td + 1; j < F.length && A(j); j++) todos.push(A(j));
+    var keeps = [];
+    if (ka >= 0) for (var k = ka + 1; k < F.length && A(k); k++) keeps.push(A(k));
+    if (todos.length || keeps.length) {
+      html += '<div class="card"><h2>To do</h2>' + todos.map(function (t) { return '<div class="todo">' + esc(t) + '</div>'; }).join('');
+      if (keeps.length) html += '<h2 style="margin-top:12px">Keep accounts active</h2>' + keeps.map(function (t) {
+        return '<div class="todo' + (/\bNow\b|due soon/i.test(t) ? ' due' : '') + '">' + esc(t) + '</div>';
+      }).join('');
+      html += '</div>';
+    }
+
+    // Scenarios
+    var sh = find(/^Scenario$/);
+    if (sh >= 0) {
+      html += '<div class="card"><h2>Scenarios until first pay</h2><div class="scn"><span class="h">Scenario · RM/month</span><span class="h">Lasts until</span><span class="h">Extra / week</span>';
+      for (var s = sh + 1; s < F.length && A(s); s++) {
+        var y = F[s], cur = y[0] === scenario ? ' cur' : '';
+        html += '<span class="' + cur + '">' + esc(y[0]) + ' <span class="muted num">' + esc(y[1]) + '</span></span><span class="num' + cur + '">' + esc(y[2]) +
+          '</span><span class="num' + cur + ' ' + (num(y[5]) > 0 ? 'bad' : '') + '">' + esc(y[5]) + '</span>';
+      }
+      html += '</div></div>';
+    }
+
+    // Accounts by use
+    var ah = find(/^Account$/), end = find(/^Accounts in the backup/);
+    if (ah >= 0) {
+      var groups = {}, order = [];
+      for (var a = ah + 1; a < (end > 0 ? end : F.length) && A(a); a++) {
+        var z = F[a], use = z[1] || 'Other';
+        if (!groups[use]) { groups[use] = []; order.push(use); }
+        groups[use].push(z);
+      }
+      var tu = find(/^Totals by use$/), totals = {};
+      if (tu >= 0) for (var b = tu + 1; b < F.length && A(b); b++) totals[A(b)] = F[b][2];
+      html += '<details class="card" open><summary><h2>Accounts</h2></summary>';
+      order.forEach(function (u) {
+        html += '<div class="group"><div class="gh"><span>' + esc(u) + '</span><span class="num">' + esc(totals[u] || '') + '</span></div>';
+        groups[u].forEach(function (z) {
+          var move = z[5] && z[5] !== '-' ? '<div class="t num">Target ' + esc(z[4]) + (num(z[5]) ? ' · ' + (num(z[5]) > 0 ? 'add ' : 'move out ') + esc(String(z[5]).replace(/[()]/g, '')) : '') + '</div>' :
+            (z[4] === 'The rest' ? '<div class="t">Holds the rest</div>' : '');
+          html += '<div class="bal"><div>' + esc(z[0]) + move + '</div><div class="num ' + cls(z[2]) + '">' + esc(money(z[2])) + '</div></div>';
+        });
+        html += '</div>';
+      });
+      html += '</details>';
+    }
+    html += '<div style="text-align:center"><button class="link" id="reset-key">Change app key</button></div>';
+    $('v-funds').innerHTML = html;
+    $('reset-key').addEventListener('click', function () { showSetup('Paste a new app key.'); });
+  }
+
+  // ---------- load ----------
+  // The Apps Script "Finance Manager phone view" web app. It returns data only for the right key.
+  var API = 'https://script.google.com/macros/s/AKfycbz9QOtjZQaMq9ox45dow--a1xG5Fr3o4JSm-LMd9z5q5WPvUHhP-KCfveQLvE0nOd_Lxg/exec';
+  var CACHE = 'fm-data-v1', KEY = 'fm-key';
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  var hasData = false;
+
+  function showSetup(msg) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('on'); });
+    var v = $('v-overview'); v.classList.add('on');
+    $('fresh').textContent = 'Not connected'; $('chips').innerHTML = '';
+    navBtns.forEach(function (x) { x.classList.toggle('on', x.dataset.v === 'overview'); });
+    v.innerHTML = '<div class="card setup"><h2>Connect</h2><div>' + esc(msg || 'Paste your app key to connect to the Finance Manager sheet.') +
+      '</div><input id="key-in" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="App key">' +
+      '<button class="btn" id="key-save">Connect</button>' +
+      '<div class="note">The key is kept on this phone only. It\'s in the Apps Script project\'s Execution log (setupKey).</div></div>';
+    $('key-save').addEventListener('click', function () {
+      var k = $('key-in').value.trim();
+      if (!k) return;
+      store.set(KEY, k); store.del(CACHE); hasData = false;
+      $('v-overview').innerHTML = '<div class="status">Loading…</div>';
+      load();
+    });
+  }
+
+  function load() {
+    if (window.PREVIEW_DATA) { render(window.PREVIEW_DATA); return; }
+    var key = store.get(KEY);
+    if (!key) { showSetup(); return; }
+    $('refresh').textContent = 'Loading…';
+    fetch(API, { method: 'POST', body: JSON.stringify({ key: key }), redirect: 'follow' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        $('refresh').textContent = 'Refresh';
+        if (d.error === 'unauthorized') { store.del(KEY); showSetup('That key didn\'t work. Paste the app key again.'); return; }
+        if (d.error) throw new Error(d.error);
+        render(d); hasData = true; store.set(CACHE, JSON.stringify(d));
+      })
+      .catch(function () {
+        $('refresh').textContent = 'Retry';
+        if (hasData) $('fresh').textContent = 'Offline · showing data from ' + (JSON.parse(store.get(CACHE) || '{}').loadedAt || 'last time');
+        else $('v-overview').innerHTML = '<div class="status">Can\'t reach the sheet. Check your connection and tap Retry.</div>';
+      });
+  }
+
+  var cached = store.get(CACHE);
+  if (cached && store.get(KEY)) { try { render(JSON.parse(cached)); hasData = true; } catch (e) {} }
+  $('refresh').addEventListener('click', load);
+  load();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+})();
+</script>
+</body>
+</html>
