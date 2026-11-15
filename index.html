@@ -205,6 +205,20 @@ html, body { overscroll-behavior-y: contain; }
       '</div>';
     html += block(cell(4, 0) || 'This month (actual)', left);
     html += block(cell(4, 3) || 'Until first pay (plan)', right);
+    // Income block, Dashboard G4:H10: rows 5–8 figures, row 9 status, row 10 note.
+    if (cell(4, 6)) {
+      var inc = '';
+      for (var g = 5; g <= 8; g++) {
+        if (!cell(g, 6)) continue;
+        var c = '';
+        if (g === 7) c = /^Added/i.test(cell(7, 6)) ? 'good' : (num(cell(7, 7)) > num(cell(8, 7)) ? 'bad' : '');
+        inc += '<div class="row"><span class="k">' + esc(cell(g, 6)) + '</span><span class="v num ' + c + '">' + esc(money(cell(g, 7))) + '</span></div>';
+      }
+      var st = cell(9, 6);
+      if (st) inc += '<div class="row"><span class="k"><b class="' + (/^Over plan/i.test(st) ? 'bad' : /^Adding/i.test(st) ? 'good' : '') + '">' + esc(st) + '</b></span></div>';
+      if (cell(10, 6)) inc += '<div class="note">' + esc(cell(10, 6)) + '</div>';
+      html += '<div class="card"><h2>' + esc(cell(4, 6)) + '</h2>' + inc + '</div>';
+    }
     if (cell(15, 0)) html += '<div class="note">' + esc(cell(15, 0)) + '</div>';
     $('v-overview').innerHTML = html;
   }
