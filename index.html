@@ -210,9 +210,12 @@ html, body { overscroll-behavior-y: contain; }
       var inc = '';
       for (var g = 5; g <= 8; g++) {
         if (!cell(g, 6)) continue;
-        var c = '';
-        if (g === 7) c = /^Added/i.test(cell(7, 6)) ? 'good' : (num(cell(7, 7)) > num(cell(8, 7)) ? 'bad' : '');
-        inc += '<div class="row"><span class="k">' + esc(cell(g, 6)) + '</span><span class="v num ' + c + '">' + esc(money(cell(g, 7))) + '</span></div>';
+        // Matches the sheet: income bold green, spent bold, taken from spendable red, added green.
+        var c = '', b = g <= 6;
+        if (g === 5) c = 'good';
+        if (g === 7) { c = /^Added/i.test(cell(7, 6)) ? 'good' : (num(cell(7, 7)) > 0 ? 'bad' : ''); b = c !== ''; }
+        var v = esc(money(cell(g, 7)));
+        inc += '<div class="row"><span class="k">' + esc(cell(g, 6)) + '</span><span class="v num ' + c + '">' + (b ? '<b>' + v + '</b>' : v) + '</span></div>';
       }
       var st = cell(9, 6);
       if (st) inc += '<div class="row"><span class="k"><b class="' + (/^Over plan/i.test(st) ? 'bad' : /^Adding/i.test(st) ? 'good' : '') + '">' + esc(st) + '</b></span></div>';
