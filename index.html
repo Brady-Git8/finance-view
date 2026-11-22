@@ -130,6 +130,22 @@ nav button.on { color: var(--brand); font-weight: 700; }
 .tx:first-child { border-top: 0; }
 .tx .d { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .tx .a { font-weight: 700; }
+/* Spending chart */
+.donut { display: block; width: 220px; max-width: 70%; margin: 12px auto 4px; }
+.donut [data-i] { cursor: pointer; transition: opacity .15s; }
+.donut .c1 { font-size: 12px; fill: var(--muted); }
+.donut .c2 { font-size: 17px; font-weight: 700; fill: var(--ink); }
+.seg { display: flex; background: var(--bar-bg); border-radius: 10px; padding: 3px; margin-top: 12px; }
+.seg button { flex: 1; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; padding: 7px 4px; border-radius: 8px; }
+.seg button.on { background: var(--card); color: var(--ink); font-weight: 700; box-shadow: var(--shadow); }
+.plist { margin-top: 6px; }
+.prow { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 4px 10px; align-items: center; padding: 8px 6px; border-top: 1px solid var(--line); border-radius: 8px; }
+.prow:first-child { border-top: 0; }
+.prow.sel { background: var(--brand-soft); }
+.prow .sw { width: 12px; height: 12px; border-radius: 3px; }
+.prow .pa { font-weight: 700; min-width: 64px; text-align: right; }
+.prow .pbar { grid-column: 2 / 5; height: 4px; border-radius: 99px; background: var(--bar-bg); overflow: hidden; }
+.prow .pbar > i { display: block; height: 100%; border-radius: 99px; }
 .day { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: 12px 0 2px; display: flex; justify-content: space-between; }
 html, body { overscroll-behavior-y: contain; }
 </style>
@@ -239,7 +255,9 @@ html, body { overscroll-behavior-y: contain; }
         if (g === 5) c = 'good';
         if (g === 7) { c = /^Added/i.test(cell(7, 6)) ? 'good' : (num(cell(7, 7)) > 0 ? 'bad' : ''); b = c !== ''; }
         var v = esc(money(cell(g, 7)));
-        inc += '<div class="row"><span class="k">' + esc(cell(g, 6)) + '</span><span class="v num ' + c + '">' + (b ? '<b>' + v + '</b>' : v) + '</span></div>';
+        // "Spent this month" (row 6) opens the spending chart.
+        inc += '<div class="row' + (g === 6 ? ' tap" data-pie="1' : '') + '"><span class="k">' + esc(cell(g, 6)) +
+          (g === 6 ? ' <span class="muted">›</span>' : '') + '</span><span class="v num ' + c + '">' + (b ? '<b>' + v + '</b>' : v) + '</span></div>';
       }
       var st = cell(9, 6);
       if (st) inc += '<div class="row"><span class="k"><b class="' + (/^Over plan/i.test(st) ? 'bad' : /^Adding/i.test(st) ? 'good' : '') + '">' + esc(st) + '</b></span></div>';
@@ -399,26 +417,122 @@ html, body { overscroll-behavior-y: contain; }
       });
     }
     var total = list.reduce(function (s, x) { return s + num(x[8]); }, 0);
-    var mon = (DATA.dash[13] || [])[1] + ' ' + (DATA.dash[13] || [])[2];
+    openSheet(name, 'RM' + total.toFixed(2) + ' spent in ' + monthName() + ' · ' + list.length + ' record' + (list.length === 1 ? '' : 's'), body);
+  }
+  // Open sheets, newest last. Phone Back closes only the top one.
+  var SHEETS = [], skipPop = false;
+  window.addEventListener('popstate', function () {
+    if (skipPop) { skipPop = false; return; }
+    var top = SHEETS.pop(); if (top) top(true);
+  });
+  function monthName() { return (DATA.dash[13] || [])[1] + ' ' + (DATA.dash[13] || [])[2]; }
+  function openSheet(name, sub, body) {
     var el = document.createElement('div');
     el.className = 'sheet-bg';
     el.innerHTML = '<div class="sheet" role="dialog" aria-label="' + esc(name) + '"><div class="sheet-h"><div><h3>' + esc(name) + '</h3>' +
-      '<div class="muted num">RM' + total.toFixed(2) + ' spent in ' + esc(mon) + ' · ' + list.length + ' record' + (list.length === 1 ? '' : 's') + '</div></div>' +
+      '<div class="muted num">' + esc(sub) + '</div></div>' +
       '<button class="sheet-x" aria-label="Close">✕</button></div><div class="sheet-b">' + body + '</div></div>';
     document.body.appendChild(el);
     document.body.style.overflow = 'hidden';
     var closed = false;
     function close(fromBack) {
       if (closed) return; closed = true;
-      el.remove(); document.body.style.overflow = '';
-      window.removeEventListener('popstate', onBack);
-      if (!fromBack) history.back();
+      el.remove();
+      if (!document.querySelector('.sheet-bg')) document.body.style.overflow = '';
+      if (!fromBack) { // ✕ or backdrop: drop our history entry without closing the sheet below
+        var i = SHEETS.indexOf(close); if (i >= 0) SHEETS.splice(i, 1);
+        skipPop = true; history.back();
+      }
     }
-    function onBack() { close(true); }
-    history.pushState({ sheet: 1 }, '');
-    window.addEventListener('popstate', onBack);
+    SHEETS.push(close);
+    history.pushState({ sheet: SHEETS.length }, '');
     el.addEventListener('click', function (e) { if (e.target === el || e.target.closest('.sheet-x')) close(false); });
+    return el;
   }
+
+  // ---------- spending chart (tap "Spent this month") ----------
+  // One slice per budget category (Dashboard rows with level GC or C, plus Unmapped), from the Spent column D.
+  // "Covered from funds" (column AO, on the item's own row or its subcategory rows) is left out by default,
+  // so the total matches "Spent this month" (H6). Colours follow the category (budget order), not its size.
+  var PIE_LIGHT = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300'], PIE_DARK = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#0ca30c'];
+  function pieParts() {
+    var D = DATA.dash, parts = [];
+    for (var r = 20; r <= 65; r++) {
+      var x = D[r - 1] || [];
+      if (x[9] !== 'GC' && x[9] !== 'C') continue;
+      var all = num(x[3]), cov = num(x[40]);
+      for (var k = r + 1; k <= 65 && (D[k - 1] || [])[9] === 'S'; k++) cov += num(D[k - 1][40]);
+      if (all > 0) parts.push({ r: r, name: String(x[0]).trim(), all: all, own: Math.max(0, all - cov) });
+    }
+    var u = D[65] || [];
+    if (num(u[3]) > 0) parts.push({ r: 66, name: 'Unmapped', all: num(u[3]), own: Math.max(0, num(u[3]) - num(u[40])) });
+    // The 6 biggest categories get a colour (in budget order); the rest fold into Other.
+    var big = parts.slice().sort(function (a, b) { return b.all - a.all; }).slice(0, 6);
+    var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches, pal = dark ? PIE_DARK : PIE_LIGHT, i = 0;
+    var other = { r: 0, name: 'Other', all: 0, own: 0, color: dark ? '#6b7780' : '#9aa3a9' }, out = [];
+    parts.forEach(function (p) {
+      if (big.indexOf(p) >= 0) { p.color = pal[i++]; out.push(p); } else { other.all += p.all; other.own += p.own; }
+    });
+    if (other.all > 0) out.push(other);
+    return out;
+  }
+  function arc(cx, cy, r, a0, a1) { // clockwise from 12 o'clock, angles in radians
+    var p = function (a) { return (cx + r * Math.sin(a)).toFixed(2) + ' ' + (cy - r * Math.cos(a)).toFixed(2); };
+    return 'M' + p(a0) + ' A' + r + ' ' + r + ' 0 ' + (a1 - a0 > Math.PI ? 1 : 0) + ' 1 ' + p(a1);
+  }
+  function openPie() {
+    var parts = pieParts(), withFunds = false;
+    var el = openSheet('Spending this month', monthName() + ' · by category', '<div id="pie"></div>');
+    function draw() {
+      var key = withFunds ? 'all' : 'own';
+      var shown = parts.filter(function (p) { return p[key] > 0.004; }).sort(function (a, b) { return b[key] - a[key]; });
+      var total = shown.reduce(function (s, p) { return s + p[key]; }, 0);
+      var funds = parts.reduce(function (s, p) { return s + p.all - p.own; }, 0);
+      var h = '';
+      if (funds > 0.004) h += '<div class="seg"><button class="' + (withFunds ? '' : 'on') + '" data-f="0">Day to day</button><button class="' + (withFunds ? 'on' : '') + '" data-f="1">With covered from funds</button></div>';
+      if (!total) { el.querySelector('#pie').innerHTML = h + '<div class="muted" style="padding:16px 0">No spending recorded this month.</div>'; return; }
+      var svg = '<svg viewBox="0 0 200 200" class="donut" role="img" aria-label="Spending by category">', a = 0;
+      shown.forEach(function (p, idx) {
+        var sweep = p[key] / total * 2 * Math.PI, a1 = a + sweep;
+        if (shown.length === 1) svg += '<circle cx="100" cy="100" r="74" fill="none" stroke="' + p.color + '" stroke-width="30" data-i="' + idx + '"/>';
+        else svg += '<path d="' + arc(100, 100, 74, a, a1) + '" fill="none" stroke="' + p.color + '" stroke-width="30" data-i="' + idx + '"/>';
+        a = a1;
+      });
+      // 2px surface gaps between slices
+      if (shown.length > 1) { a = 0; shown.forEach(function (p) { a += p[key] / total * 2 * Math.PI; var s = Math.sin(a), c = -Math.cos(a);
+        svg += '<line x1="' + (100 + 58 * s).toFixed(2) + '" y1="' + (100 + 58 * c).toFixed(2) + '" x2="' + (100 + 90 * s).toFixed(2) + '" y2="' + (100 + 90 * c).toFixed(2) + '" stroke="var(--card)" stroke-width="2.5"/>'; }); }
+      svg += '<text x="100" y="94" text-anchor="middle" class="c1" id="pie-c1">Total</text><text x="100" y="118" text-anchor="middle" class="c2 num" id="pie-c2">RM' + total.toFixed(2) + '</text></svg>';
+      h += svg + '<div class="plist">';
+      shown.forEach(function (p, idx) {
+        var pct = p[key] / total * 100;
+        h += '<div class="prow' + (p.r ? ' tap' : '') + '" data-i="' + idx + '"' + (p.r ? ' data-tx="' + p.r + '"' : '') + '><span class="sw" style="background:' + p.color + '"></span>' +
+          '<span class="pn">' + esc(p.name) + (p.r ? ' <span class="muted">›</span>' : '') + '</span><span class="num muted">' + pct.toFixed(0) + '%</span><span class="num pa">' + p[key].toFixed(2) + '</span>' +
+          '<span class="pbar"><i style="width:' + pct.toFixed(1) + '%;background:' + p.color + '"></i></span></div>';
+      });
+      h += '</div>';
+      if (funds > 0.004) h += '<div class="note">' + (withFunds ? 'Includes RM' + funds.toFixed(2) + ' covered from funds.' : 'Leaves out RM' + funds.toFixed(2) + ' covered from funds, like "Spent this month".') + '</div>';
+      h += '<div class="note">Tap a slice to see its share; tap a row to see its records.</div>';
+      var box = el.querySelector('#pie');
+      box.innerHTML = h;
+      function pick(idx) {
+        var p = shown[idx]; if (!p) return;
+        $('pie-c1').textContent = p.name.length > 16 ? p.name.slice(0, 15) + '…' : p.name;
+        $('pie-c2').textContent = (p[key] / total * 100).toFixed(0) + '% · ' + p[key].toFixed(2);
+        box.querySelectorAll('.donut [data-i]').forEach(function (s) { s.style.opacity = +s.dataset.i === idx ? 1 : 0.35; });
+        box.querySelectorAll('.prow').forEach(function (rw) { rw.classList.toggle('sel', +rw.dataset.i === idx); });
+      }
+      box.querySelectorAll('.donut [data-i]').forEach(function (s) { s.addEventListener('click', function (e) { e.stopPropagation(); pick(+s.dataset.i); }); });
+      box.querySelectorAll('.prow').forEach(function (rw) {
+        rw.addEventListener('mouseenter', function () { pick(+rw.dataset.i); });
+        rw.addEventListener('click', function () { pick(+rw.dataset.i); if (rw.dataset.tx) openTx(+rw.dataset.tx); });
+      });
+      box.querySelectorAll('.seg button').forEach(function (b) { b.addEventListener('click', function () { withFunds = b.dataset.f === '1'; draw(); }); });
+    }
+    draw();
+  }
+  $('v-overview').addEventListener('click', function (e) {
+    if (e.target.closest('[data-pie]') && DATA) openPie();
+  });
   $('v-budget').addEventListener('click', function (e) {
     var t = e.target.closest('[data-r]');
     if (t && DATA) openTx(+t.dataset.r);
