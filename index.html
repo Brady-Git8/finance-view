@@ -578,7 +578,7 @@ html, body { overscroll-behavior-y: contain; }
       for (var s = sh + 1; s < F.length && A(s); s++) {
         var y = F[s], cur = y[0] === scenario ? ' cur' : '';
         html += '<span class="' + cur + '">' + esc(y[0]) + ' <span class="muted num">' + esc(y[1]) + '</span></span><span class="num' + cur + '">' + esc(y[2]) +
-          '</span><span class="num' + cur + ' ' + (num(y[5]) > 0 ? 'bad' : '') + '">' + esc(y[5]) + '</span>';
+          '</span><span class="num' + cur + '">' + esc(y[5]) + '</span>'; // per week: plain (user 2026-12-10)
       }
       html += '</div></div>';
     }
