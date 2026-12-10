@@ -206,13 +206,13 @@ html, body { overscroll-behavior-y: contain; }
     var cell = function (r, c) { return (D[r - 1] || [])[c] || ''; }; // r = sheet row, c = 0-based column
 
     $('fresh').textContent = cell(2, 0) + (d.loadedAt ? '  ·  Opened ' + d.loadedAt : '');
-    var days = cell(14, 7); // Dashboard H14 (moved from E14 on 2026-12-10)
+    var days = cell(14, 4); // Dashboard E14
     $('chips').innerHTML = [
       cell(14, 1) + ' ' + cell(14, 2) + (days ? ' · ' + days + ' days left' : ''),
       cell(18, 1) + (/what-if/i.test(cell(18, 2)) ? ' (what-if)' : '')
     ].map(function (c) { return '<span class="chip">' + esc(c) + '</span>'; }).join('');
 
-    renderOverview(cell);
+    renderOverview(cell, d.plan || []);
     renderBudget(D, d.hidden || [], cell);
     renderFunds(F, cell(18, 1));
   }
@@ -232,20 +232,21 @@ html, body { overscroll-behavior-y: contain; }
     }).join('') + '</div>';
   }
 
-  // Dashboard layout since 2026-12-10: A:B This month (actual) rows 4–12; D:E Income vs spending rows 4–10,
-  // "Earned, not paid yet" row 11, Earning plan rows 12–17 (13 iPhone pick, 14 budget %, 15 earn/month,
-  // 16 earn/week, 17 spendable at first pay or "Money runs out"); G:H Until first pay rows 4–9, Days left H14.
-  function renderOverview(cell) {
+  // Dashboard layout since 2026-12-10 (four blocks side by side): A:B This month (actual) rows 4–12;
+  // D:E Income vs spending rows 4–10, Days left D14/E14; G:H Earning plan rows 4–9 (5 iPhone pick, 6 budget %,
+  // 7 earn/month, 8 earn/week, 9 spendable at first pay or "Money runs out") and "Earned, not paid yet" row 11;
+  // AX4:AY9 Until first pay (sent separately as d.plan, past the hidden helper columns).
+  function renderOverview(cell, plan) {
     var left = [], right = [];
     for (var r = 5; r <= 12; r++) if (cell(r, 0)) left.push([cell(r, 0), cell(r, 1)]);
-    for (var q = 5; q <= 9; q++) if (cell(q, 6)) right.push([cell(q, 6), cell(q, 7)]);
+    for (var q = 1; q < plan.length; q++) if (plan[q] && plan[q][0]) right.push([plan[q][0], plan[q][1]]);
     var leftBudget = left.filter(function (x) { return /^Left in budget/i.test(x[0]); })[0] || ['', ''];
     var html = '<div class="hero">' +
       '<div class="kpi"><div class="l">Left in budget this month</div><div class="v num ' + overviewClass(leftBudget[0], leftBudget[1]) + '">' + esc(money(leftBudget[1])) + '</div></div>' +
-      '<div class="kpi"><div class="l">' + esc(cell(15, 3) || 'Earn per month') + ' (plan)</div><div class="v num bad">' + esc(money(cell(15, 4))) + '</div></div>' +
+      '<div class="kpi"><div class="l">' + esc(cell(7, 6) || 'Earn per month') + ' (plan)</div><div class="v num bad">' + esc(money(cell(7, 7))) + '</div></div>' +
       '</div>';
     // Order (user 2026-11-22): income block first, then This month (actual), then the plan cards.
-    // Income block, Dashboard D4:E10: rows 5–8 figures, row 9 status, row 10 note; row 11 earned, not paid yet.
+    // Income block, Dashboard D4:E10: rows 5–8 figures, row 9 status, row 10 note.
     if (cell(4, 3)) {
       var inc = '';
       for (var g = 5; g <= 8; g++) {
@@ -262,22 +263,30 @@ html, body { overscroll-behavior-y: contain; }
       var st = cell(9, 3);
       if (st) inc += '<div class="row"><span class="k"><b class="' + (/^Over plan/i.test(st) ? 'bad' : /^Adding/i.test(st) ? 'good' : '') + '">' + esc(st) + '</b></span></div>';
       if (cell(10, 3)) inc += '<div class="note">' + esc(cell(10, 3)) + '</div>';
-      if (cell(11, 3)) inc += '<div class="row"><span class="k">' + esc(cell(11, 3)) + '</span><span class="v num">' + esc(money(cell(11, 4))) + '</span></div>';
       html += '<div class="card"><h2>' + esc(cell(4, 3)) + '</h2>' + inc + '</div>';
     }
     html += block(cell(4, 0) || 'This month (actual)', left);
-    // Earning plan (picked on the Dashboard; the app only shows it).
-    if (cell(12, 3)) {
-      var runs = /runs out/i.test(cell(17, 3));
-      html += '<div class="card"><h2>' + esc(cell(12, 3)) + '</h2>' +
-        '<div class="row"><span class="k">' + esc(cell(13, 3)) + '</span><span class="v">' + esc(cell(13, 4)) + '</span></div>' +
-        '<div class="row"><span class="k">' + esc(cell(14, 3)) + '</span><span class="v num">' + esc(cell(14, 4)) + '</span></div>' +
-        '<div class="row"><span class="k">' + esc(cell(15, 3)) + '</span><span class="v num bad"><b>' + esc(money(cell(15, 4))) + '</b></span></div>' +
-        '<div class="row"><span class="k">' + esc(cell(16, 3)) + '</span><span class="v num">' + esc(money(cell(16, 4))) + '</span></div>' +
-        '<div class="row"><span class="k">' + esc(cell(17, 3)) + '</span><span class="v num ' + (runs ? 'bad' : 'good') + '">' + (runs ? '<b>' + esc(cell(17, 4)) + '</b>' : esc(money(cell(17, 4)))) + '</span></div>' +
+    // Earning plan, Dashboard G4:H9 + earned, not paid yet G11:H11 (picked on the sheet; the app only shows it).
+    if (cell(4, 6)) {
+      var runs = /runs out/i.test(cell(9, 6));
+      html += '<div class="card"><h2>' + esc(cell(4, 6)) + '</h2>' +
+        '<div class="row"><span class="k">' + esc(cell(5, 6)) + '</span><span class="v">' + esc(cell(5, 7)) + '</span></div>' +
+        '<div class="row"><span class="k">' + esc(cell(6, 6)) + '</span><span class="v num">' + esc(cell(6, 7)) + '</span></div>' +
+        '<div class="row"><span class="k">' + esc(cell(7, 6)) + '</span><span class="v num bad"><b>' + esc(money(cell(7, 7))) + '</b></span></div>' +
+        '<div class="row"><span class="k">' + esc(cell(8, 6)) + '</span><span class="v num">' + esc(money(cell(8, 7))) + '</span></div>' +
+        '<div class="row"><span class="k"><b>' + esc(cell(9, 6)) + '</b></span><span class="v num ' + (runs ? 'bad' : 'good') + '"><b>' + esc(runs ? cell(9, 7) : money(cell(9, 7))) + '</b></span></div>' +
+        (cell(11, 6) ? '<div class="row"><span class="k">' + esc(cell(11, 6)) + '</span><span class="v num">' + esc(money(cell(11, 7))) + '</span></div>' : '') +
         '<div class="note">Change the picks on the Dashboard (sheet).</div></div>';
     }
-    html += block(cell(4, 6) || 'Until first pay (plan)', right);
+    if (right.length) {
+      var last = right.length - 1;
+      html += '<div class="card"><h2>' + esc((plan[0] && plan[0][0]) || 'Until first pay (plan)') + '</h2>' + right.map(function (x, i) {
+        var lasts = i === last && /^Money lasts/i.test(x[0]);
+        var cl = lasts ? (/^Past/i.test(x[1]) ? 'good' : 'bad') : overviewClass(x[0], x[1]);
+        var v = esc(money(x[1]));
+        return '<div class="row"><span class="k">' + esc(x[0]) + '</span><span class="v num ' + cl + '">' + (lasts ? '<b>' + v + '</b>' : v) + '</span></div>';
+      }).join('') + '</div>';
+    }
     if (cell(15, 0)) html += '<div class="note">' + esc(cell(15, 0)) + '</div>';
     $('v-overview').innerHTML = html;
   }
