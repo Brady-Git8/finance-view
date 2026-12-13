@@ -276,6 +276,9 @@ html, body { overscroll-behavior-y: contain; }
         '<div class="row"><span class="k">' + esc(E(4, 0)) + '</span><span class="v num bad"><b>' + esc(money(E(4, 1))) + '</b></span></div>' +
         '<div class="row"><span class="k">' + esc(E(5, 0)) + '</span><span class="v num">' + esc(money(E(5, 1))) + '</span></div>' +
         '<div class="row"><span class="k"><b>' + esc(E(6, 0)) + '</b></span><span class="v num ' + (runs ? 'bad' : 'good') + '"><b>' + esc(runs ? E(6, 1) : money(E(6, 1))) + '</b></span></div>' +
+        // Floor and Free for wants (Dashboard G11:H12, user 2026-12-13): never spend below the floor.
+        (cell(11, 6) ? '<div class="row"><span class="k">' + esc(cell(11, 6)) + '</span><span class="v num">' + esc(money(cell(11, 7))) + '</span></div>' : '') +
+        (cell(12, 6) ? '<div class="row"><span class="k"><b>' + esc(cell(12, 6)) + '</b></span><span class="v num good"><b>' + esc(money(cell(12, 7))) + '</b></span></div>' : '') +
         (E(0, 0) ? '<div class="row"><span class="k">' + esc(E(0, 0)) + '</span><span class="v num">' + esc(money(E(0, 1))) + '</span></div>' : '') +
         '<div class="note">Change the picks on the Dashboard (sheet).</div></div>';
     }
