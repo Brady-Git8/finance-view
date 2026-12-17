@@ -148,6 +148,57 @@ nav button.on { color: var(--brand); font-weight: 700; }
 .prow .pbar > i { display: block; height: 100%; border-radius: 99px; }
 .day { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: 12px 0 2px; display: flex; justify-content: space-between; }
 html, body { overscroll-behavior-y: contain; }
+
+/* ---------- Premium Overview (2026-12-17) ---------- */
+:root {
+  --bg: #f4f4f6; --ink: #111114; --muted: #75757d; --line: #e8e8ec; --brand: #15171c; --brand-soft: #ececf0;
+  --track: #ececf0; --gold: #c8a76a;
+  --m-pay: #5b6cc9; --m-pay2: #b8c0ea; --m-pocket: #d9a441; --m-other: #b9a37e; --m-float: #3d7ea6;
+  --m-free: #2f9e77; --m-lock: #1e4b3f; --m-travel: #8c6bb1; --m-iphone: #c0726a;
+  --shadow: 0 1px 1px rgba(17,17,20,.04), 0 8px 24px rgba(17,17,20,.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b0b0d; --card: #17171b; --ink: #f2f2f4; --muted: #96969f; --line: #26262c; --brand: #0b0b0d; --brand-soft: #23232a;
+    --track: #2a2a31; --m-pay2: #3b4380; --m-lock: #2c6a58; }
+  .pv-bar > i.st { color: #e7e9ff; }
+  .pv-hero { background: radial-gradient(120% 140% at 0% 0%, #30323b 0%, #1b1c22 55%, #141519 100%); border: 1px solid #2a2b32; }
+}
+nav button.on, nav button.on svg { color: #a8864a; }
+@media (prefers-color-scheme: dark) { nav button.on, nav button.on svg { color: var(--gold); } }
+html, body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; letter-spacing: -.005em; }
+header { background: var(--brand); }
+header .top h1 { font-weight: 600; letter-spacing: -.01em; }
+.card { border-radius: 20px; padding: 18px 18px 14px; margin-top: 14px; }
+.pv-h { font-size: 11.5px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.pv-big { font-size: 34px; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pv-big small { font-size: 17px; font-weight: 500; letter-spacing: -.01em; color: var(--muted); margin-left: 4px; }
+.pv-sub { font-size: 13.5px; color: var(--muted); margin: 4px 0 16px; }
+.pv-hero { background: radial-gradient(120% 140% at 0% 0%, #2a2c34 0%, #15161b 55%, #0d0e12 100%); color: #f5f3ee; box-shadow: 0 10px 30px rgba(10,10,14,.22); }
+.pv-hero .pv-h { color: var(--gold); }
+.pv-hero .pv-sub, .pv-hero .pv-big small, .pv-hero .pv-lab span:last-child, .pv-hero .pv-key { color: rgba(245,243,238,.62); }
+.pv-hero .pv-bar { background: rgba(255,255,255,.08); }
+.pv-hero .row { border-color: rgba(255,255,255,.08); }
+.pv-hero .row .k { color: rgba(245,243,238,.86); }
+.pv-lab { display: flex; justify-content: space-between; font-size: 13.5px; margin-top: 4px; }
+.pv-lab span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+.pv-bar { display: flex; gap: 2px; height: 26px; border-radius: 9px; background: var(--track); overflow: hidden; margin: 6px 0 12px; }
+.pv-bar.thin { height: 8px; border-radius: 99px; margin: 6px 0 4px; }
+.pv-bar > i { display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 11.5px; font-weight: 600;
+  color: #fff; white-space: nowrap; overflow: hidden; min-width: 0; font-variant-numeric: tabular-nums; }
+.pv-bar > i.lt { color: #2b2416; }
+.pv-bar > i.st { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.28) 0 5px, transparent 5px 10px); color: #1d2350; }
+.pv-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin: -4px 0 12px; }
+.pv-key span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.pv-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; display: inline-block; }
+.pv-row { display: grid; grid-template-columns: 14px 1fr auto auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+.pv-row .p { color: var(--muted); font-size: 12.5px; min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+.pv-row .a { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.pv-row.sub { padding: 2px 0 10px 24px; border-top: 0; font-size: 12.5px; color: var(--muted); grid-template-columns: 1fr auto; }
+.pv-place { padding: 12px 0 4px; border-top: 1px solid var(--line); }
+.pv-place:first-of-type { border-top: 0; padding-top: 2px; }
+.pv-place .pv-lab b { font-weight: 600; }
+.pv-tag { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 1px 7px; margin-left: 6px; font-weight: 500; }
+.pv-warn { font-size: 12.5px; color: var(--bad); margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -212,7 +263,8 @@ html, body { overscroll-behavior-y: contain; }
       cell(18, 1) + (/what-if/i.test(cell(18, 2)) ? ' (what-if)' : '')
     ].map(function (c) { return '<span class="chip">' + esc(c) + '</span>'; }).join('');
 
-    renderOverview(cell, d.earn || [], d.orig || []);
+    if (d.wk && d.wk.length > 50) renderPremium(d.wk, cell, d.earn || []);
+    else renderOverview(cell, d.earn || [], d.orig || []);
     renderBudget(D, d.hidden || [], cell);
     renderFunds(F, cell(18, 1));
   }
@@ -301,6 +353,87 @@ html, body { overscroll-behavior-y: contain; }
       }).join('') + '</div>';
     }
     if (cell(15, 0)) html += '<div class="note">' + esc(cell(15, 0)) + '</div>';
+    $('v-overview').innerHTML = html;
+  }
+
+  // ---------- premium overview (2026-12-17) ----------
+  // wk = Workings A20:M72 (row r of the sheet is wk[r - 20]). One colour = one type of money in every bar.
+  function renderPremium(wk, cell, earn) {
+    var W = function (r, c) { return num((wk[r - 20] || [])[c || 1]); };
+    var T = function (r, c) { return String((wk[r - 20] || [])[c || 1] || ''); };
+    var rm = function (n, dp) { return 'RM' + Number(n).toLocaleString('en-MY', { minimumFractionDigits: dp == null ? 2 : dp, maximumFractionDigits: dp == null ? 2 : dp }); };
+    var nn = function (n) { return Math.round(n).toLocaleString('en-MY'); };
+    // parts: [value, colour var, extra class]; total = full width of the bar
+    function bar(parts, total, thin) {
+      if (!(total > 0)) total = 1;
+      return '<div class="pv-bar' + (thin ? ' thin' : '') + '">' + parts.filter(function (p) { return p[0] > 0.004; }).map(function (p) {
+        var w = Math.max(0.6, p[0] / total * 100);
+        return '<i class="' + (p[2] || '') + '" style="width:' + w.toFixed(2) + '%;background-color:var(' + p[1] + ')">' + (thin || w < 9 ? '' : nn(p[0])) + '</i>';
+      }).join('') + '</div>';
+    }
+    function key(items) {
+      return '<div class="pv-key">' + items.filter(function (k) { return k[2] == null || k[2] > 0.004; }).map(function (k) {
+        return '<span><i class="pv-dot" style="background:var(' + k[1] + ')"></i>' + esc(k[0]) + (k[2] != null ? ' ' + nn(k[2]) : '') + '</span>';
+      }).join('') + '</div>';
+    }
+    var row = function (k, v, cl) { return '<div class="row' + (cl ? ' ' + cl : '') + '"><span class="k">' + k + '</span><span class="v num">' + v + '</span></div>'; };
+    var html = '';
+
+    // To earn (hero)
+    var liv = W(21), iph = W(22), perMonth = num(earn[4] && earn[4][1]);
+    html += '<div class="card pv-hero"><div class="pv-h">To earn</div>' +
+      '<div class="pv-big">' + rm(perMonth, 0) + '<small>a month</small></div><div class="pv-sub">About ' + esc(T(33)) + '</div>' +
+      '<div class="pv-lab"><span>Living</span><span>' + rm(W(27) + W(28), 0) + ' of ' + nn(liv) + '</span></div>' +
+      bar([[W(27), '--m-pay'], [W(28), '--m-pay2', 'st']], liv) +
+      '<div class="pv-lab"><span>iPhone</span><span>' + rm(W(30) + W(31), 0) + ' of ' + nn(iph) + '</span></div>' +
+      bar([[W(30), '--m-pay'], [W(31), '--m-pay2', 'st']], iph) +
+      key([['Pay received', '--m-pay'], ['Earned, not received yet', '--m-pay2']]) +
+      row('To receive', rm(num(cell(11, 4)))) +
+      row('My plan', esc((earn[2] || [])[1] || '') + ', ' + esc((earn[3] || [])[1] || '')) + '</div>';
+
+    // Spending this month
+    var left = num(cell(7, 1)), budget = num(cell(5, 1));
+    var nc = num(cell(8, 1)) + num(cell(10, 1));
+    html += '<div class="card"><div class="pv-h">Spending this month</div>' +
+      '<div class="pv-big ' + (left < 0 ? 'bad' : '') + '">' + rm(Math.abs(left)) + '<small>' + (left < 0 ? 'over' : 'left') + '</small></div>' +
+      '<div class="pv-sub">' + esc(cell(18, 1)) + ' budget, ' + rm(budget, 0) + '</div>' +
+      '<div class="pv-lab"><span>Budget used</span><span>' + rm(W(34)) + ' · ' + (budget ? Math.round(W(34) / budget * 100) : 0) + '%</span></div>' +
+      bar([[W(45), '--m-pay'], [W(46), '--m-pocket', 'lt'], [W(47), '--m-other', 'lt'], [W(48), '--m-float'], [W(49), '--m-free']], Math.max(budget, W(34))) +
+      key([['Pay', '--m-pay', W(45)], ['Pocket money', '--m-pocket', W(46)], ['Other income', '--m-other', W(47)], ['Float', '--m-float', W(48)], ['Free money', '--m-free', W(49)]]) +
+      '<div class="pv-lab"><span>Month gone</span><span>' + esc(T(52)) + '</span></div>' +
+      '<div class="pv-bar thin"><i style="width:' + Math.round(W(51) * 100) + '%;background:var(--muted)"></i></div><div style="height:8px"></div>' +
+      row('Outside the budget', num(cell(9, 1)) ? rm(num(cell(9, 1))) + (num(cell(10, 1)) > 0 ? ' · <span class="bad">' + rm(num(cell(10, 1))) + ' not covered</span>' : ' · covered') : 'None') +
+      row('Cash in / out <span class="muted">›</span>', rm(W(35)) + ' · ' + rm(W(36)), 'tap" data-pie="1') +
+      row('Covered by float', rm(W(43)) + (W(44) > 0.004 ? ' · free money ' + rm(W(44)) : '')) +
+      (nc > 0.004 ? row('<span class="bad">Not covered yet</span>', '<span class="bad">' + rm(nc) + '</span>') : '') + '</div>';
+
+    // My money
+    var total = W(53);
+    var pc = function (v) { return total > 0 ? Math.round(v / total * 100) + '%' : ''; };
+    var mrow = function (name, col, v, right) {
+      return '<div class="pv-row"><i class="pv-dot" style="background:var(' + col + ')"></i><span>' + name + '</span><span class="p">' + pc(v) + '</span><span class="a">' + (right || rm(v)) + '</span></div>';
+    };
+    html += '<div class="card"><div class="pv-h">My money</div><div class="pv-big">' + rm(total) + '</div><div class="pv-sub">What it\'s for</div>' +
+      bar([[W(56), '--m-float'], [W(59), '--m-free'], [W(58), '--m-lock'], [W(54), '--m-travel'], [W(55), '--m-iphone']], total) +
+      mrow('Float (周转金)', '--m-float', W(56), rm(W(56)) + ' <span class="muted" style="font-weight:400">of ' + nn(W(60)) + '</span>') +
+      mrow('Free money, unlocked', '--m-free', W(59)) +
+      mrow('Free money, locked', '--m-lock', W(58)) +
+      (W(58) > 0.004 ? '<div class="pv-row sub"><span>Opens as I earn the iPhone payments</span><span></span></div>' : '') +
+      mrow('Travel fund', '--m-travel', W(54)) +
+      mrow('iPhone fund', '--m-iphone', W(55)) + '</div>';
+
+    // Where it is
+    var types = [[2, 'Float', '--m-float'], [3, 'Free, unlocked', '--m-free'], [4, 'Free, locked', '--m-lock'], [5, 'Travel fund', '--m-travel'], [6, 'iPhone fund', '--m-iphone']];
+    var places = [[66, 'RYT', 'instant'], [67, "Touch 'n Go", 'instant'], [68, 'Wallet', 'cash'], [69, 'SSPN Prime', 'a few days']];
+    html += '<div class="card"><div class="pv-h">Where it is</div>';
+    places.forEach(function (p) {
+      var bal = W(p[0], 1);
+      html += '<div class="pv-place"><div class="pv-lab"><span><b>' + esc(p[1]) + '</b><span class="pv-tag">' + p[2] + '</span></span><span>' + rm(bal) + '</span></div>' +
+        bar(types.map(function (t) { return [W(p[0], t[0]), t[2]]; }), Math.max(bal, 0.01)) +
+        key(types.map(function (t) { return [t[1], t[2], W(p[0], t[0])]; })) + '</div>';
+    });
+    [T(71), T(72)].forEach(function (c) { if (c && c !== 'OK') html += '<div class="pv-warn">' + esc(c) + '</div>'; });
+    html += '</div>';
     $('v-overview').innerHTML = html;
   }
 
