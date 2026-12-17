@@ -366,10 +366,7 @@ header .top h1 { font-weight: 600; letter-spacing: -.01em; }
 
   // ---------- premium overview (2026-12-17) ----------
   // wk = Workings A20:M72 (row r of the sheet is wk[r - 20]). One colour = one type of money in every bar.
-  var WHERE = (function () { try { return localStorage.getItem('fm-where') || 'type'; } catch (e) { return 'type'; } })();
   $('v-overview').addEventListener('click', function (e) {
-    var w = e.target.closest('[data-where]');
-    if (w && DATA) { WHERE = w.dataset.where; try { localStorage.setItem('fm-where', WHERE); } catch (x) {} var y = window.scrollY; render(DATA); window.scrollTo(0, y); return; }
     var i = e.target.closest('[data-info]');
     if (i) { var n = $('info-' + i.dataset.info); if (n) { n.hidden = !n.hidden; i.classList.toggle('on', !n.hidden); } }
   });
@@ -439,32 +436,16 @@ header .top h1 { font-weight: 600; letter-spacing: -.01em; }
       mrow('Travel fund', '--m-travel', W(54)) +
       mrow('iPhone fund', '--m-iphone', W(55)) + '</div>';
 
-    // Where it is
+    // Where it's kept: one bar per account, split by type of money (user 2026-12-17: by account only)
     var types = [[2, 'Float', '--m-float'], [3, 'Free, unlocked', '--m-free'], [4, 'Free, locked', '--m-lock'], [5, 'Travel fund', '--m-travel'], [6, 'iPhone fund', '--m-iphone']];
     var places = [[66, 'RYT', 'instant'], [67, "Touch 'n Go", 'instant'], [68, 'Wallet', 'cash'], [69, 'SSPN Prime', '1–2 working days']];
-    var accCol = { 66: '--a-ryt', 67: '--a-tng', 68: '--a-wallet', 69: '--a-sspn' };
-    var byType = WHERE === 'type';
-    html += '<div class="card"><div class="pv-h">Where it is</div>' +
-      '<div class="seg" style="margin:0 0 12px"><button class="' + (byType ? 'on' : '') + '" data-where="type">By type of money</button><button class="' + (byType ? '' : 'on') + '" data-where="acc">By account</button></div>';
-    if (!byType) {
-      places.forEach(function (p) {
-        var bal = W(p[0], 1);
-        html += '<div class="pv-place"><div class="pv-lab"><span><b>' + esc(p[1]) + '</b><span class="pv-tag">' + p[2] + '</span></span><span>' + rm(bal) + '</span></div>' +
-          bar(types.map(function (t) { return [W(p[0], t[0]), t[2]]; }), Math.max(bal, 0.01)) +
-          key(types.map(function (t) { return [t[1], t[2], W(p[0], t[0])]; })) + '</div>';
-      });
-    } else {
-      // One bar per type of money, split by the account it sits in (accounts in greys, the slow one in gold).
-      types.forEach(function (t) {
-        var tot = places.reduce(function (s, p) { return s + W(p[0], t[0]); }, 0);
-        if (tot < 0.005) return;
-        var inst = places.filter(function (p) { return p[0] !== 69; }).reduce(function (s, p) { return s + W(p[0], t[0]); }, 0);
-        html += '<div class="pv-place"><div class="pv-lab"><span><i class="pv-dot" style="background:var(' + t[2] + ');margin-right:8px"></i><b>' + esc(t[1]) + '</b></span><span>' + rm(tot) + '</span></div>' +
-          bar(places.map(function (p) { return [W(p[0], t[0]), accCol[p[0]], p[0] === 69 || p[0] === 68 ? 'lt' : '']; }), tot) +
-          key(places.map(function (p) { return [p[1], accCol[p[0]], W(p[0], t[0])]; })) +
-          '<div class="pv-key" style="margin-top:-8px">' + (inst >= tot - 0.005 ? 'All instant' : inst < 0.005 ? 'All in SSPN' : rm(inst, 0) + ' instant · ' + rm(tot - inst, 0) + ' in SSPN') + '</div></div>';
-      });
-    }
+    html += '<div class="card"><div class="pv-h">Where it\'s kept</div>';
+    places.forEach(function (p) {
+      var bal = W(p[0], 1);
+      html += '<div class="pv-place"><div class="pv-lab"><span><b>' + esc(p[1]) + '</b><span class="pv-tag">' + p[2] + '</span></span><span>' + rm(bal) + '</span></div>' +
+        bar(types.map(function (t) { return [W(p[0], t[0]), t[2]]; }), Math.max(bal, 0.01)) +
+        key(types.map(function (t) { return [t[1], t[2], W(p[0], t[0])]; })) + '</div>';
+    });
     html += '<div class="pv-key">RYT, Touch \'n Go and Wallet: instant. SSPN Prime: usually 1–2 working days, up to 14.</div>';
     [T(71), T(72)].forEach(function (c) { if (c && c !== 'OK') html += '<div class="pv-warn">' + esc(c) + '</div>'; });
     html += '</div>';
