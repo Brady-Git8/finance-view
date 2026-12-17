@@ -199,6 +199,14 @@ header .top h1 { font-weight: 600; letter-spacing: -.01em; }
 .pv-place .pv-lab b { font-weight: 600; }
 .pv-tag { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 1px 7px; margin-left: 6px; font-weight: 500; }
 .pv-warn { font-size: 12.5px; color: var(--bad); margin-top: 8px; }
+:root { --a-ryt: #3a3a42; --a-tng: #7d7d87; --a-wallet: #c4c4cb; --a-sspn: #c8a76a; }
+@media (prefers-color-scheme: dark) { :root { --a-ryt: #5a5a64; --a-tng: #8e8e98; --a-wallet: #c4c4cb; } }
+.pv-info { width: 18px; height: 18px; border-radius: 50%; border: 1.3px solid var(--muted); background: none; color: var(--muted);
+  font: italic 600 11px/15px Georgia, "Times New Roman", serif; padding: 0; margin-left: 6px; vertical-align: 1px; cursor: pointer; }
+.pv-info.on { background: var(--ink); border-color: var(--ink); color: var(--card); }
+.pv-row.sub[hidden] { display: none; }
+.pv-note-inline { color: var(--muted); font-size: 12px; margin-left: 6px; }
+.pv-hero .pv-note-inline { color: rgba(245,243,238,.55); }
 </style>
 </head>
 <body>
@@ -358,6 +366,13 @@ header .top h1 { font-weight: 600; letter-spacing: -.01em; }
 
   // ---------- premium overview (2026-12-17) ----------
   // wk = Workings A20:M72 (row r of the sheet is wk[r - 20]). One colour = one type of money in every bar.
+  var WHERE = (function () { try { return localStorage.getItem('fm-where') || 'acc'; } catch (e) { return 'acc'; } })();
+  $('v-overview').addEventListener('click', function (e) {
+    var w = e.target.closest('[data-where]');
+    if (w && DATA) { WHERE = w.dataset.where; try { localStorage.setItem('fm-where', WHERE); } catch (x) {} var y = window.scrollY; render(DATA); window.scrollTo(0, y); return; }
+    var i = e.target.closest('[data-info]');
+    if (i) { var n = $('info-' + i.dataset.info); if (n) { n.hidden = !n.hidden; i.classList.toggle('on', !n.hidden); } }
+  });
   function renderPremium(wk, cell, earn) {
     var W = function (r, c) { return num((wk[r - 20] || [])[c || 1]); };
     var T = function (r, c) { return String((wk[r - 20] || [])[c || 1] || ''); };
@@ -380,13 +395,15 @@ header .top h1 { font-weight: 600; letter-spacing: -.01em; }
     var html = '';
 
     // To earn (hero)
-    var liv = W(21), iph = W(22), perMonth = num(earn[4] && earn[4][1]);
+    var liv = W(21), iph = W(22), trv = W(62), perMonth = liv + iph + trv;
     html += '<div class="card pv-hero"><div class="pv-h">To earn</div>' +
       '<div class="pv-big">' + rm(perMonth, 0) + '<small>a month</small></div><div class="pv-sub">About ' + esc(T(33)) + '</div>' +
       '<div class="pv-lab"><span>Living</span><span>' + rm(W(27) + W(28), 0) + ' of ' + nn(liv) + '</span></div>' +
       bar([[W(27), '--m-pay'], [W(28), '--m-pay2', 'st']], liv) +
       '<div class="pv-lab"><span>iPhone</span><span>' + rm(W(30) + W(31), 0) + ' of ' + nn(iph) + '</span></div>' +
       bar([[W(30), '--m-pay'], [W(31), '--m-pay2', 'st']], iph) +
+      (trv > 0.004 || W(62, 2) > 0.004 ? '<div class="pv-lab"><span>Travel <span class="pv-note-inline">' + rm(W(62, 2), 0) + ' of 500 so far</span></span><span>' + rm(W(63) + W(64), 0) + ' of ' + nn(trv) + '</span></div>' +
+      bar([[W(63), '--m-pay'], [W(64), '--m-pay2', 'st']], trv) : '') +
       key([['Pay received', '--m-pay'], ['Earned, not received yet', '--m-pay2']]) +
       row('To receive', rm(num(cell(11, 4)))) +
       row('My plan', esc((earn[2] || [])[1] || '') + ', ' + esc((earn[3] || [])[1] || '')) + '</div>';
@@ -415,23 +432,39 @@ header .top h1 { font-weight: 600; letter-spacing: -.01em; }
     };
     html += '<div class="card"><div class="pv-h">My money</div><div class="pv-big">' + rm(total) + '</div><div class="pv-sub">What it\'s for</div>' +
       bar([[W(56), '--m-float'], [W(59), '--m-free'], [W(58), '--m-lock'], [W(54), '--m-travel'], [W(55), '--m-iphone']], total) +
-      mrow('Float (周转金)', '--m-float', W(56), rm(W(56)) + ' <span class="muted" style="font-weight:400">of ' + nn(W(60)) + '</span>') +
+      mrow('Float', '--m-float', W(56), rm(W(56)) + ' <span class="muted" style="font-weight:400">of ' + nn(W(60)) + '</span>') +
       mrow('Free money, unlocked', '--m-free', W(59)) +
-      mrow('Free money, locked', '--m-lock', W(58)) +
-      (W(58) > 0.004 ? '<div class="pv-row sub"><span>Opens as I earn the iPhone payments</span><span></span></div>' : '') +
+      mrow('Free money, locked <button class="pv-info" data-info="lock" aria-label="What locked means">i</button>', '--m-lock', W(58)) +
+      '<div class="pv-row sub" id="info-lock" hidden><span>What you still owe on the iPhone, minus the iPhone fund. Each iPhone payment you earn by working unlocks the same amount.</span><span></span></div>' +
       mrow('Travel fund', '--m-travel', W(54)) +
       mrow('iPhone fund', '--m-iphone', W(55)) + '</div>';
 
     // Where it is
     var types = [[2, 'Float', '--m-float'], [3, 'Free, unlocked', '--m-free'], [4, 'Free, locked', '--m-lock'], [5, 'Travel fund', '--m-travel'], [6, 'iPhone fund', '--m-iphone']];
     var places = [[66, 'RYT', 'instant'], [67, "Touch 'n Go", 'instant'], [68, 'Wallet', 'cash'], [69, 'SSPN Prime', 'a few days']];
-    html += '<div class="card"><div class="pv-h">Where it is</div>';
-    places.forEach(function (p) {
-      var bal = W(p[0], 1);
-      html += '<div class="pv-place"><div class="pv-lab"><span><b>' + esc(p[1]) + '</b><span class="pv-tag">' + p[2] + '</span></span><span>' + rm(bal) + '</span></div>' +
-        bar(types.map(function (t) { return [W(p[0], t[0]), t[2]]; }), Math.max(bal, 0.01)) +
-        key(types.map(function (t) { return [t[1], t[2], W(p[0], t[0])]; })) + '</div>';
-    });
+    var accCol = { 66: '--a-ryt', 67: '--a-tng', 68: '--a-wallet', 69: '--a-sspn' };
+    var byType = WHERE === 'type';
+    html += '<div class="card"><div class="pv-h">Where it is</div>' +
+      '<div class="seg" style="margin:0 0 12px"><button class="' + (byType ? '' : 'on') + '" data-where="acc">By account</button><button class="' + (byType ? 'on' : '') + '" data-where="type">By type of money</button></div>';
+    if (!byType) {
+      places.forEach(function (p) {
+        var bal = W(p[0], 1);
+        html += '<div class="pv-place"><div class="pv-lab"><span><b>' + esc(p[1]) + '</b><span class="pv-tag">' + p[2] + '</span></span><span>' + rm(bal) + '</span></div>' +
+          bar(types.map(function (t) { return [W(p[0], t[0]), t[2]]; }), Math.max(bal, 0.01)) +
+          key(types.map(function (t) { return [t[1], t[2], W(p[0], t[0])]; })) + '</div>';
+      });
+    } else {
+      // One bar per type of money, split by the account it sits in (accounts in greys, the slow one in gold).
+      types.forEach(function (t) {
+        var tot = places.reduce(function (s, p) { return s + W(p[0], t[0]); }, 0);
+        if (tot < 0.005) return;
+        var inst = places.filter(function (p) { return p[0] !== 69; }).reduce(function (s, p) { return s + W(p[0], t[0]); }, 0);
+        html += '<div class="pv-place"><div class="pv-lab"><span><i class="pv-dot" style="background:var(' + t[2] + ');margin-right:8px"></i><b>' + esc(t[1]) + '</b></span><span>' + rm(tot) + '</span></div>' +
+          bar(places.map(function (p) { return [W(p[0], t[0]), accCol[p[0]], p[0] === 69 || p[0] === 68 ? 'lt' : '']; }), tot) +
+          key(places.map(function (p) { return [p[1], accCol[p[0]], W(p[0], t[0])]; })) +
+          '<div class="pv-key" style="margin-top:-8px">' + (inst >= tot - 0.005 ? 'All instant' : inst < 0.005 ? 'All takes a few days' : rm(inst, 0) + ' instant · ' + rm(tot - inst, 0) + ' takes a few days') + '</div></div>';
+      });
+    }
     [T(71), T(72)].forEach(function (c) { if (c && c !== 'OK') html += '<div class="pv-warn">' + esc(c) + '</div>'; });
     html += '</div>';
     $('v-overview').innerHTML = html;
