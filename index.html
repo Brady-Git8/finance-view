@@ -205,6 +205,10 @@ header .top h1 { font-weight: 600; letter-spacing: -.01em; }
   font: italic 600 11px/15px Georgia, "Times New Roman", serif; padding: 0; margin-left: 6px; vertical-align: 1px; cursor: pointer; }
 .pv-info.on { background: var(--ink); border-color: var(--ink); color: var(--card); }
 .pv-row.sub[hidden] { display: none; }
+.pv-sum { padding: 0 0 10px 24px; }
+.pv-sum[hidden] { display: none; }
+.pv-sum .pv-row.sub { padding-left: 0; }
+.pv-sum .row { padding: 4px 0; border: 0; font-size: 13px; }
 .pv-note-inline { color: var(--muted); font-size: 12px; margin-left: 6px; }
 .pv-hero .pv-note-inline { color: rgba(245,243,238,.55); }
 </style>
@@ -372,7 +376,7 @@ header .top h1 { font-weight: 600; letter-spacing: -.01em; }
   });
   function renderPremium(wk, cell, earn) {
     var W = function (r, c) { return num((wk[r - 20] || [])[c || 1]); };
-    var T = function (r, c) { return String((wk[r - 20] || [])[c || 1] || ''); };
+    var T = function (r, c) { return String((wk[r - 20] || [])[c == null ? 1 : c] || ''); };
     var rm = function (n, dp) { return 'RM' + Number(n).toLocaleString('en-MY', { minimumFractionDigits: dp == null ? 2 : dp, maximumFractionDigits: dp == null ? 2 : dp }); };
     var nn = function (n) { return Math.round(n).toLocaleString('en-MY'); };
     // parts: [value, colour var, extra class]; total = full width of the bar
@@ -427,18 +431,28 @@ header .top h1 { font-weight: 600; letter-spacing: -.01em; }
     var mrow = function (name, col, v, right) {
       return '<div class="pv-row"><i class="pv-dot" style="background:var(' + col + ')"></i><span>' + name + '</span><span class="p">' + pc(v) + '</span><span class="a">' + (right || rm(v)) + '</span></div>';
     };
+    // The sum behind the locked money (user 2026-12-23): owed on SPayLater (Workings C58) - iPhone fund + float to refill,
+    // never more than the free money there is. It unlocks when pay arrives, not when it is earned or an instalment is paid.
+    var lockInfo = function () {
+      var owed = W(58, 2), debt = Math.max(0, owed - W(55)), capped = debt + W(61) - W(58) > 0.004;
+      return '<div id="info-lock" class="pv-sum" hidden><div class="pv-row sub"><span>Don\'t spend this yet. It unlocks as pay arrives in your accounts, not when you earn it.</span><span></span></div>' +
+        row('Owed on SPayLater', rm(owed)) + row('Paid by the iPhone fund', '− ' + rm(owed - debt)) + row('To fill the float again', '+ ' + rm(W(61))) +
+        row(capped ? 'Locked (all your free money)' : 'Locked', rm(W(58))) + '</div>';
+    };
     html += '<div class="card"><div class="pv-h">My money</div><div class="pv-big">' + rm(total) + '</div><div class="pv-sub">What it\'s for</div>' +
       bar([[W(56), '--m-float'], [W(59), '--m-free'], [W(58), '--m-lock'], [W(54), '--m-travel'], [W(55), '--m-iphone']], total) +
       mrow('Float', '--m-float', W(56), rm(W(56)) + ' <span class="muted" style="font-weight:400">of ' + nn(W(60)) + '</span>') +
       mrow('Free money, unlocked', '--m-free', W(59)) +
       mrow('Free money, locked <button class="pv-info" data-info="lock" aria-label="What locked means">i</button>', '--m-lock', W(58)) +
-      '<div class="pv-row sub" id="info-lock" hidden><span>What you still owe on the iPhone, minus the iPhone fund. Each iPhone payment you earn by working unlocks the same amount.</span><span></span></div>' +
+      lockInfo() +
       mrow('Travel fund', '--m-travel', W(54)) +
       mrow('iPhone fund', '--m-iphone', W(55)) + '</div>';
 
     // Where it's kept: one bar per account, split by type of money (user 2026-12-17: by account only)
     var types = [[2, 'Float', '--m-float'], [3, 'Free, unlocked', '--m-free'], [4, 'Free, locked', '--m-lock'], [5, 'Travel fund', '--m-travel'], [6, 'iPhone fund', '--m-iphone']];
     var places = [[66, 'RYT', 'instant'], [67, "Touch 'n Go", 'instant'], [68, 'Wallet', 'cash'], [69, 'SSPN Prime', '1–2 working days']];
+    // Row 70: money passing through HLB, PBB or BSN (above what keeps the account alive); shown only when there is some.
+    if (W(70, 1) > 0.004) places.push([70, T(70, 0).replace(/ Bank/g, '') || 'Other banks', 'waiting to move']);
     html += '<div class="card"><div class="pv-h">Where it\'s kept</div>';
     places.forEach(function (p) {
       var bal = W(p[0], 1);
