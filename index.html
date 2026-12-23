@@ -205,10 +205,14 @@ header .top h1 { font-weight: 600; letter-spacing: -.01em; }
   font: italic 600 11px/15px Georgia, "Times New Roman", serif; padding: 0; margin-left: 6px; vertical-align: 1px; cursor: pointer; }
 .pv-info.on { background: var(--ink); border-color: var(--ink); color: var(--card); }
 .pv-row.sub[hidden] { display: none; }
-.pv-sum { padding: 0 0 10px 24px; }
+.pv-sum { padding: 4px 0 14px 24px; font-size: 13.5px; }
 .pv-sum[hidden] { display: none; }
-.pv-sum .pv-row.sub { padding-left: 0; }
-.pv-sum .row { padding: 4px 0; border: 0; font-size: 13px; }
+.pv-sum .t { display: flex; justify-content: space-between; gap: 10px; }
+.pv-sum .t b { font-weight: 600; white-space: nowrap; }
+.pv-sum .pv-bar { margin: 8px 0 4px; }
+.pv-job { display: grid; grid-template-columns: 14px 1fr; gap: 8px; padding: 9px 0 0; }
+.pv-job .pv-dot { margin-top: 5px; }
+.pv-job .w { color: var(--muted); font-size: 12px; }
 .pv-note-inline { color: var(--muted); font-size: 12px; margin-left: 6px; }
 .pv-hero .pv-note-inline { color: rgba(245,243,238,.55); }
 </style>
@@ -431,13 +435,19 @@ header .top h1 { font-weight: 600; letter-spacing: -.01em; }
     var mrow = function (name, col, v, right) {
       return '<div class="pv-row"><i class="pv-dot" style="background:var(' + col + ')"></i><span>' + name + '</span><span class="p">' + pc(v) + '</span><span class="a">' + (right || rm(v)) + '</span></div>';
     };
-    // The sum behind the locked money (user 2026-12-23): owed on SPayLater (Workings C58) - iPhone fund + float to refill,
-    // never more than the free money there is. It unlocks when pay arrives, not when it is earned or an instalment is paid.
+    // Where the free money goes (user 2026-12-23: no plus or minus signs): SPayLater left after the iPhone fund (C58 = owed),
+    // filling the float, and what is left = unlocked. In that order when free money can't cover both jobs yet.
     var lockInfo = function () {
-      var owed = W(58, 2), debt = Math.max(0, owed - W(55)), capped = debt + W(61) - W(58) > 0.004;
-      return '<div id="info-lock" class="pv-sum" hidden><div class="pv-row sub"><span>Don\'t spend this yet. It unlocks as pay arrives in your accounts, not when you earn it.</span><span></span></div>' +
-        row('Owed on SPayLater', rm(owed)) + row('Paid by the iPhone fund', '− ' + rm(owed - debt)) + row('To fill the float again', '+ ' + rm(W(61))) +
-        row(capped ? 'Locked (all your free money)' : 'Locked', rm(W(58))) + '</div>';
+      var free = W(57), owed = W(58, 2), debt = Math.max(0, owed - W(55)), refill = W(61);
+      var pay = Math.min(free, debt), fill = Math.max(0, W(58) - pay), missing = debt + refill - free;
+      var job = function (name, col, v, why) {
+        return '<div class="pv-job"><i class="pv-dot" style="background:var(' + col + ')"></i><div><div class="t"><span>' + name + '</span><b class="num">' + rm(v) + '</b></div><div class="w">' + why + '</div></div></div>';
+      };
+      return '<div id="info-lock" class="pv-sum" hidden><div class="t"><span>Your free money</span><b class="num">' + rm(free) + '</b></div>' +
+        bar([[pay, '--m-lock'], [fill, '--m-float'], [W(59), '--m-free']], free) +
+        (debt > 0.004 ? job('Pays off SPayLater <span class="pv-tag">locked</span>', '--m-lock', pay, 'You owe ' + rm(owed) + '.' + (owed - debt > 0.004 ? ' The iPhone fund pays ' + rm(owed - debt) + ' of it.' : '')) : '') +
+        (refill > 0.004 ? job('Fills the float <span class="pv-tag">locked</span>', '--m-float', fill, 'The float has ' + rm(W(56)) + ' of ' + rm(W(60)) + '.') : '') +
+        job('Unlocked, yours to use', '--m-free', W(59), missing > 0.004 ? rm(missing) + ' more has to come in before anything unlocks.' : 'Grows as your pay arrives.') + '</div>';
     };
     html += '<div class="card"><div class="pv-h">My money</div><div class="pv-big">' + rm(total) + '</div><div class="pv-sub">What it\'s for</div>' +
       bar([[W(56), '--m-float'], [W(59), '--m-free'], [W(58), '--m-lock'], [W(54), '--m-travel'], [W(55), '--m-iphone']], total) +
