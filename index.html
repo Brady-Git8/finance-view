@@ -437,8 +437,12 @@ header .top h1 { font-weight: 600; letter-spacing: -.01em; }
       if (taken > 0.004) by.push('taken from ' + (givers.length > 2 ? 'other budget items' : givers.join(' and ')));
       if (rest > 0.004) by.push(num(cell(10, 1)) > 0.004 ? '<span class="bad">not covered yet</span>' : 'paid by ' + own);
       var line = function (name, v, note) { return v > 0.004 ? row(name + '<span class="by">' + note + '</span>', rm(v), 'out') : ''; };
-      var rows = line('Trip', trip, 'paid by the travel fund' + (W(54) > 0.004 ? '' : ', then free money')) +
-        line('iPhone', inst, inst - byFund < 0.005 ? 'paid by the iPhone fund' : byFund > 0.004 ? rm(byFund) + ' by the iPhone fund, the rest by ' + own : 'paid by ' + own) +
+      // What a fund couldn't pay, the float pays, then free money (user 2026-12-25; trips: C40 = the part above the travel fund).
+      var fundPays = function (all, paid, name) {
+        return all - paid < 0.005 ? 'paid by the ' + name : paid > 0.004 ? rm(paid) + ' by the ' + name + ', the rest by ' + own : 'paid by ' + own;
+      };
+      var rows = line('Trip', trip, fundPays(trip, trip - W(40, 2), 'travel fund')) +
+        line('iPhone', inst, fundPays(inst, byFund, 'iPhone fund')) +
         line('Other', other, by.join(', the rest '));
       return row('Outside the budget', rows ? '' : 'None') + rows;
     };
