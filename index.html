@@ -284,7 +284,7 @@ header .top h1 { font-weight: 600; letter-spacing: -.01em; }
     ].map(function (c) { return '<span class="chip">' + esc(c) + '</span>'; }).join('');
 
     if (d.wk && d.wk.length > 50) renderPremium(d.wk, cell, d.earn || [], D);
-    else renderOverview(cell, d.earn || [], d.orig || []);
+    else renderOverview(cell, d.earn || []);
     renderBudget(D, d.hidden || [], cell);
     renderFunds(F, cell(18, 1));
   }
@@ -308,7 +308,7 @@ header .top h1 { font-weight: 600; letter-spacing: -.01em; }
   // "Earned, not paid yet" and the Earning plan under it (sent as d.earn: [earned, header, iPhone pick, budget %,
   // earn/month, earn/week, spendable at first pay or "Money runs out"]); G:H Until first pay rows 4–9.
   // Code.gs removes the 5 rows the taller top added, so all other row numbers here are the old ones.
-  function renderOverview(cell, earn, orig) {
+  function renderOverview(cell, earn) {
     var left = [], right = [];
     for (var r = 5; r <= 12; r++) if (cell(r, 0)) left.push([cell(r, 0), cell(r, 1)]);
     for (var q = 5; q <= 9; q++) if (cell(q, 6)) right.push([cell(q, 6), cell(q, 7)]);
@@ -337,15 +337,6 @@ header .top h1 { font-weight: 600; letter-spacing: -.01em; }
       if (st) inc += '<div class="row"><span class="k"><b class="' + (/^Over plan/i.test(st) ? 'bad' : /^Adding/i.test(st) ? 'good' : '') + '">' + esc(st) + '</b></span></div>';
       if (cell(10, 3)) inc += '<div class="note">' + esc(cell(10, 3)) + '</div>';
       html += '<div class="card"><h2>' + esc(cell(4, 3)) + '</h2>' + inc + '</div>';
-    }
-    // "Earned or original money?" (Dashboard G13:H17, sent as d.orig, user 2026-12-16): did work cover the spending?
-    if (orig.length && orig[0][0]) {
-      html += '<div class="card"><h2>' + esc(orig[0][0]) + '</h2>' + orig.slice(1).map(function (x) {
-        var covered = /^Work covers/i.test(x[0]), used = /^Original used/i.test(x[0]);
-        var c = covered && /%/.test(x[1]) ? (num(x[1]) >= 100 ? 'good' : 'bad') : '';
-        var v = esc(covered || /%/.test(x[1]) ? x[1] : money(x[1]));
-        return '<div class="row"><span class="k">' + esc(x[0]) + '</span><span class="v num ' + c + '">' + (covered || used ? '<b>' + v + '</b>' : v) + '</span></div>';
-      }).join('') + '<div class="note">Pay counts when you work, even if it isn\'t paid yet.</div></div>';
     }
     html += block(cell(4, 0) || 'This month (actual)', left);
     // Earning plan (picked on the sheet; the app only shows it) + earned, not paid yet.
