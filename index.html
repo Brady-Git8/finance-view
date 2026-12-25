@@ -215,6 +215,9 @@ header .top h1 { font-weight: 600; letter-spacing: -.01em; }
 .pv-why[hidden] { display: none; }
 .pv-why + .pv-row { margin-top: 6px; }
 .pv-note-inline { color: var(--muted); font-size: 12px; margin-left: 6px; }
+.row.out { border-top: 0; padding: 0 0 8px 16px; font-size: 14px; }
+.row.out .v { font-weight: 500; }
+.row .by { display: block; color: var(--muted); font-size: 12px; }
 .pv-hero .pv-note-inline { color: rgba(245,243,238,.55); }
 </style>
 </head>
@@ -280,7 +283,7 @@ header .top h1 { font-weight: 600; letter-spacing: -.01em; }
       cell(18, 1) + (/what-if/i.test(cell(18, 2)) ? ' (what-if)' : '')
     ].map(function (c) { return '<span class="chip">' + esc(c) + '</span>'; }).join('');
 
-    if (d.wk && d.wk.length > 50) renderPremium(d.wk, cell, d.earn || []);
+    if (d.wk && d.wk.length > 50) renderPremium(d.wk, cell, d.earn || [], D);
     else renderOverview(cell, d.earn || [], d.orig || []);
     renderBudget(D, d.hidden || [], cell);
     renderFunds(F, cell(18, 1));
@@ -379,7 +382,7 @@ header .top h1 { font-weight: 600; letter-spacing: -.01em; }
     var i = e.target.closest('[data-info]');
     if (i) { var n = $('info-' + i.dataset.info); if (n) { n.hidden = !n.hidden; i.classList.toggle('on', !n.hidden); } }
   });
-  function renderPremium(wk, cell, earn) {
+  function renderPremium(wk, cell, earn, D) {
     var W = function (r, c) { return num((wk[r - 20] || [])[c || 1]); };
     var T = function (r, c) { return String((wk[r - 20] || [])[c == null ? 1 : c] || ''); };
     var rm = function (n, dp) { return 'RM' + Number(n).toLocaleString('en-MY', { minimumFractionDigits: dp == null ? 2 : dp, maximumFractionDigits: dp == null ? 2 : dp }); };
@@ -417,6 +420,28 @@ header .top h1 { font-weight: 600; letter-spacing: -.01em; }
     // Spending this month
     var left = num(cell(7, 1)), budget = num(cell(5, 1));
     var nc = num(cell(8, 1)) + num(cell(10, 1));
+    // Outside the budget by type, each with the money that paid it (user 2026-12-25). Trip = Travel records (B40), iPhone =
+    // SPayLater instalments (C36, of it C43 by the iPhone fund), Other = the rest of cash out (B36) that didn't use the budget
+    // (B34), plus what budgeted items gave for it (cover adj, D[..][34]). Budget used + trip + iPhone + other - taken = cash out.
+    var outside = function () {
+      var own = W(43) > 0.004 ? (W(44) > 0.004 ? 'the float and free money' : 'the float') : W(44) > 0.004 ? 'free money' : "this month's income";
+      var trip = W(40), inst = W(36, 2), byFund = Math.min(W(43, 2), inst), givers = [], taken = 0;
+      for (var r = 20; r <= 65; r++) {
+        var x = D[r - 1] || [], adj = num(x[34]);
+        if (x[12] !== '1' || /Yearly/.test(x[1]) || Math.abs(adj) < 0.005) continue;
+        taken -= adj < 0 ? adj : Math.max(0, adj - num(x[40])); // covered by another budgeted item: the budget only moved
+        if (adj < 0) givers.push(esc(String(x[0]).trim()));
+      }
+      taken = Math.max(0, taken);
+      var other = W(36) - W(34) - trip - inst + taken, rest = other - taken, by = [];
+      if (taken > 0.004) by.push('taken from ' + (givers.length > 2 ? 'other budget items' : givers.join(' and ')));
+      if (rest > 0.004) by.push(num(cell(10, 1)) > 0.004 ? '<span class="bad">not covered yet</span>' : 'paid by ' + own);
+      var line = function (name, v, note) { return v > 0.004 ? row(name + '<span class="by">' + note + '</span>', rm(v), 'out') : ''; };
+      var rows = line('Trip', trip, 'paid by the travel fund' + (W(54) > 0.004 ? '' : ', then free money')) +
+        line('iPhone', inst, inst - byFund < 0.005 ? 'paid by the iPhone fund' : byFund > 0.004 ? rm(byFund) + ' by the iPhone fund, the rest by ' + own : 'paid by ' + own) +
+        line('Other', other, by.join(', the rest '));
+      return row('Outside the budget', rows ? '' : 'None') + rows;
+    };
     html += '<div class="card"><div class="pv-h">Spending this month</div>' +
       '<div class="pv-big ' + (left < 0 ? 'bad' : '') + '">' + rm(Math.abs(left)) + '<small>' + (left < 0 ? 'over' : 'left') + '</small></div>' +
       '<div class="pv-sub">' + esc(cell(18, 1)) + ' budget, ' + rm(budget, 0) + '</div>' +
@@ -425,9 +450,9 @@ header .top h1 { font-weight: 600; letter-spacing: -.01em; }
       key([['Pay', '--m-pay', W(45)], ['Pocket money', '--m-pocket', W(46)], ['Other income', '--m-other', W(47)], ['Float', '--m-float', W(48)], ['Free money', '--m-free', W(49)]]) +
       '<div class="pv-lab"><span>Month gone</span><span>' + esc(T(52)) + '</span></div>' +
       '<div class="pv-bar thin"><i style="width:' + Math.round(W(51) * 100) + '%;background:var(--muted)"></i></div><div style="height:8px"></div>' +
-      row('Outside the budget', num(cell(9, 1)) ? rm(num(cell(9, 1))) + (num(cell(10, 1)) > 0 ? ' · <span class="bad">' + rm(num(cell(10, 1))) + ' not covered</span>' : ' · covered') : 'None') +
+      outside() +
       row('Cash in / out <span class="muted">›</span>', rm(W(35)) + ' · ' + rm(W(36)), 'tap" data-pie="1') +
-      row('Covered by float', rm(W(43)) + (W(44) > 0.004 ? ' · free money ' + rm(W(44)) : '')) +
+      row('Covered by float<span class="by">in total, living included</span>', rm(W(43)) + (W(44) > 0.004 ? ' · free money ' + rm(W(44)) : '')) +
       (nc > 0.004 ? row('<span class="bad">Not covered yet</span>', '<span class="bad">' + rm(nc) + '</span>') : '') + '</div>';
 
     // My money
